@@ -1768,7 +1768,7 @@
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <!-- Hidden audio elements -->
-  <audio id="bg-music-el" loop playsinline preload="none"></audio>
+  <audio id="bg-music-el" loop playsinline preload="auto"></audio>
   <audio id="voice-note-el" playsinline preload="metadata"></audio>
 
   <!-- =========================================================
@@ -2011,6 +2011,30 @@
               Choose a photo
             </span>
             <div id="puzzle-photo-picker" class="flex items-center justify-center gap-2.5" role="group" aria-label="Choose puzzle photo"></div>
+          </div>
+
+          <!-- Gentle Auto-Solve Help (appears smoothly after 80 moves) -->
+          <div
+            id="puzzle-autosolve-wrap"
+            class="text-center overflow-hidden transition-all duration-500 max-h-0 opacity-0 pointer-events-none"
+            aria-live="polite"
+          >
+            <div class="mt-4 rounded-2xl bg-white/[0.04] border border-gold/25 px-4 py-3.5 backdrop-blur-md">
+              <p class="font-serif italic text-[19px] text-gold-light/95 leading-snug">
+                Still putting it together?
+              </p>
+              <p class="mt-0.5 text-[12px] text-blush/65 font-light">
+                No stress at all—tap below and I'll arrange the pieces for you.
+              </p>
+              <button
+                id="puzzle-autosolve-btn"
+                type="button"
+                class="btn-gold mt-3 rounded-full px-5 py-2 text-[12.5px] inline-flex items-center gap-1.5"
+              >
+                <span>Auto-Solve Puzzle</span>
+                <span aria-hidden="true">✦</span>
+              </button>
+            </div>
           </div>
 
           <!-- Solved celebration message -->
@@ -2383,6 +2407,7 @@
       { label: 'Photo 4', url: 'photo1.jpg' },
     ];
     const PUZZLE_IMAGE_URL = PUZZLE_PHOTOS[0].url;
+    const PUZZLE_AUTO_SOLVE_MOVES = 80;
     const VOICE_NOTE_URL = 'VOICE_NOTE_URL.mp3'; // e.g. 'audio/voice-note.mp3' or full HTTPS MP3 link
     const BG_MUSIC_URL = 'BG_MUSIC_URL.mp3';     // e.g. 'audio/bg-music.mp3' or full HTTPS MP3 link
 
@@ -2635,12 +2660,14 @@
     const bgMusicBars = document.getElementById('bg-music-bars');
     const bgMusicLabel = document.getElementById('bg-music-label');
     let bgMusicPlaying = false;
+    let bgMusicUserMuted = false;
     let bgMusicWasPausedByVoice = false;
     let bgSynthTimer = null;
     let bgSynthStep = 0;
 
     if (BG_MUSIC_URL && BG_MUSIC_URL.trim()) {
       bgMusicEl.src = BG_MUSIC_URL.trim();
+      bgMusicEl.load();
     }
 
     const BG_MELODY = [
@@ -2677,6 +2704,12 @@
       bgMusicLabel.textContent = bgMusicPlaying ? 'Playing' : 'Music';
     }
 
+    function detachBgAutoStartListeners() {
+      document.removeEventListener('pointerdown', handleFirstGestureForMusic, true);
+      document.removeEventListener('touchstart', handleFirstGestureForMusic, true);
+      document.removeEventListener('keydown', handleFirstGestureForMusic, true);
+    }
+
     function setBgMusicPlaying(shouldPlay, silent = false) {
       if (shouldPlay) {
         if (BG_MUSIC_URL && BG_MUSIC_URL.trim()) {
@@ -2684,6 +2717,7 @@
           bgMusicEl.play().then(() => {
             bgMusicPlaying = true;
             updateBgMusicUI();
+            detachBgAutoStartListeners();
           }).catch(() => {
             bgMusicPlaying = false;
             updateBgMusicUI();
@@ -2693,6 +2727,7 @@
           bgMusicPlaying = true;
           updateBgMusicUI();
           startBgMusicSynth();
+          detachBgAutoStartListeners();
           if (!silent) showToast('Soft ambient melody playing');
         }
       } else {
@@ -2703,9 +2738,25 @@
       }
     }
 
+    function handleFirstGestureForMusic(e) {
+      if (bgMusicPlaying || bgMusicUserMuted || bgMusicWasPausedByVoice) return;
+      if (e && e.target && e.target.closest && e.target.closest('#bg-music-btn')) return;
+      const voiceNode = document.getElementById('voice-note-el');
+      if (voiceNode && !voiceNode.paused) return;
+      setBgMusicPlaying(true, true);
+    }
+
+    // Attempt immediate autoplay right away, and also catch the very first gesture on mobile browsers
+    setBgMusicPlaying(true, true);
+    document.addEventListener('pointerdown', handleFirstGestureForMusic, { capture: true, passive: true });
+    document.addEventListener('touchstart', handleFirstGestureForMusic, { capture: true, passive: true });
+    document.addEventListener('keydown', handleFirstGestureForMusic, { capture: true });
+
     bgMusicBtn.addEventListener('click', () => {
       bgMusicWasPausedByVoice = false;
-      setBgMusicPlaying(!bgMusicPlaying);
+      const nextPlay = !bgMusicPlaying;
+      bgMusicUserMuted = !nextPlay;
+      setBgMusicPlaying(nextPlay);
     });
 
     /* =====================================================================
@@ -2896,6 +2947,8 @@
     const puzzleBoard = document.getElementById('puzzle-board');
     const puzzlePeekOverlay = document.getElementById('puzzle-peek-overlay');
     const puzzleMovesEl = document.getElementById('puzzle-moves');
+    const puzzleAutoSolveWrap = document.getElementById('puzzle-autosolve-wrap');
+    const puzzleAutoSolveBtn = document.getElementById('puzzle-autosolve-btn');
     const puzzleSuccessEl = document.getElementById('puzzle-success');
     const puzzleNumbersBtn = document.getElementById('puzzle-numbers-btn');
     const puzzlePeekBtn = document.getElementById('puzzle-peek-btn');
@@ -2909,6 +2962,8 @@
     let puzzleMoves = 0;
     let puzzleSolved = false;
     let puzzleHasCelebrated = false;
+    let puzzleAutoSolving = false;
+    let puzzleAutoSolveTimer = null;
 
     function initPuzzleImage(url, onReady) {
       const targetUrl = url || PUZZLE_IMAGE_URL;
@@ -2987,11 +3042,70 @@
       return true;
     }
 
+    function showAutoSolveCard() {
+      if (!puzzleAutoSolveWrap) return;
+      puzzleAutoSolveWrap.classList.remove('max-h-0', 'opacity-0', 'pointer-events-none');
+      puzzleAutoSolveWrap.classList.add('max-h-48', 'opacity-100');
+    }
+
+    function hideAutoSolveCard() {
+      if (!puzzleAutoSolveWrap) return;
+      puzzleAutoSolveWrap.classList.add('max-h-0', 'opacity-0', 'pointer-events-none');
+      puzzleAutoSolveWrap.classList.remove('max-h-48', 'opacity-100');
+    }
+
+    function completePuzzle(usedAutoSolve = false) {
+      puzzleSolved = true;
+      puzzleAutoSolving = false;
+      hideAutoSolveCard();
+      puzzleFrame.classList.add('solved');
+      puzzleSuccessEl.classList.remove('max-h-0', 'opacity-0');
+      puzzleSuccessEl.classList.add('max-h-40', 'opacity-100');
+      if (!puzzleHasCelebrated) {
+        puzzleHasCelebrated = true;
+        launchCelebrationBurst();
+        showToast(usedAutoSolve ? 'All put together for you ✦' : 'Puzzle solved! ✦');
+      }
+      renderPuzzlePositions();
+    }
+
+    function autoSolvePuzzle() {
+      if (puzzleSolved || puzzleAutoSolving) return;
+      puzzleAutoSolving = true;
+      togglePeek(false);
+      hideAutoSolveCard();
+
+      // Smooth staggered glide back into solved order
+      tileElements.forEach((el, idx) => {
+        el.style.transition = `transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 35}ms, padding 0.45s ease`;
+      });
+
+      tilesState = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      renderPuzzlePositions();
+
+      if (puzzleAutoSolveTimer) clearTimeout(puzzleAutoSolveTimer);
+      puzzleAutoSolveTimer = setTimeout(() => {
+        tileElements.forEach((el) => {
+          el.style.transition = '';
+        });
+        completePuzzle(true);
+      }, 940);
+    }
+
     function shufflePuzzle() {
+      if (puzzleAutoSolveTimer) {
+        clearTimeout(puzzleAutoSolveTimer);
+        puzzleAutoSolveTimer = null;
+      }
+      tileElements.forEach((el) => {
+        el.style.transition = '';
+      });
+      puzzleAutoSolving = false;
       puzzleSolved = false;
       puzzleHasCelebrated = false;
       puzzleMoves = 0;
       puzzleFrame.classList.remove('solved');
+      hideAutoSolveCard();
       puzzleSuccessEl.classList.add('max-h-0', 'opacity-0');
       puzzleSuccessEl.classList.remove('max-h-40', 'opacity-100');
 
@@ -3029,7 +3143,7 @@
     }
 
     function onTileClick(tileId) {
-      if (puzzleSolved) return;
+      if (puzzleSolved || puzzleAutoSolving) return;
 
       const tilePos = tilesState[tileId];
       const emptyPos = tilesState[8];
@@ -3063,17 +3177,15 @@
       renderPuzzlePositions();
 
       if (isPuzzleSolved()) {
-        puzzleSolved = true;
-        puzzleFrame.classList.add('solved');
-        puzzleSuccessEl.classList.remove('max-h-0', 'opacity-0');
-        puzzleSuccessEl.classList.add('max-h-40', 'opacity-100');
-        if (!puzzleHasCelebrated) {
-          puzzleHasCelebrated = true;
-          launchCelebrationBurst();
-          showToast('Puzzle solved! ✦');
-        }
-        renderPuzzlePositions();
+        completePuzzle(false);
+      } else if (puzzleMoves === PUZZLE_AUTO_SOLVE_MOVES) {
+        showAutoSolveCard();
+        showToast('Need a hand? Auto-solve unlocked below ✦');
       }
+    }
+
+    if (puzzleAutoSolveBtn) {
+      puzzleAutoSolveBtn.addEventListener('click', autoSolvePuzzle);
     }
 
     puzzleNumbersBtn.addEventListener('click', () => {
