@@ -1037,68 +1037,6 @@
       50%, 100% { opacity: 0; }
     }
 
-    /* ============================================
-       STEP 3 — VOICE NOTE EQUALIZER
-       ============================================ */
-    .eq-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 68px;
-      padding: 0 8px;
-    }
-
-    .eq-bar {
-      width: 4px;
-      height: 58px;
-      border-radius: 9999px;
-      background: linear-gradient(180deg, #f8e3be 0%, #e88da1 55%, #9e2242 100%);
-      transform-origin: center;
-      transform: scaleY(0.14);
-      opacity: 0.45;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-      will-change: transform;
-    }
-
-    .eq-container.playing .eq-bar {
-      opacity: 0.95;
-    }
-
-    .voice-disc {
-      position: relative;
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, rgba(245, 225, 189, 0.18), rgba(158, 34, 66, 0.32));
-      border: 1px solid rgba(245, 225, 189, 0.3);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    }
-
-    .voice-disc::before {
-      content: '';
-      position: absolute;
-      inset: -7px;
-      border-radius: 50%;
-      border: 1px solid rgba(232, 141, 161, 0.32);
-      opacity: 0;
-      transform: scale(0.92);
-      pointer-events: none;
-    }
-
-    .voice-disc.playing::before {
-      opacity: 1;
-      animation: pulseRing 1.9s ease-out infinite;
-    }
-
-    @keyframes pulseRing {
-      0% { transform: scale(0.94); opacity: 0.7; }
-      100% { transform: scale(1.26); opacity: 0; }
-    }
-
     /* Header mini music bars */
     .music-bars {
       display: inline-flex;
@@ -1120,40 +1058,6 @@
     @keyframes miniBar {
       0%, 100% { height: 4px; }
       50% { height: 12px; }
-    }
-
-    /* Custom seek slider */
-    input[type='range'].voice-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 226, 232, 0.16);
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type='range'].voice-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #f5e1bd;
-      border: 2px solid #2b0915;
-      box-shadow: 0 0 10px rgba(245, 225, 189, 0.65);
-      cursor: pointer;
-    }
-
-    input[type='range'].voice-slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #f5e1bd;
-      border: 2px solid #2b0915;
-      box-shadow: 0 0 10px rgba(245, 225, 189, 0.65);
-      cursor: pointer;
     }
 
     /* Toggle switch */
@@ -1192,7 +1096,7 @@
     }
 
     /* ============================================
-       STEP 4 — REALISTIC VIRTUAL BIRTHDAY CANDLE
+       STEP 3 — REALISTIC VIRTUAL BIRTHDAY CANDLE
        ============================================ */
     .candle-stage {
       position: relative;
@@ -1660,7 +1564,7 @@
     }
 
     /* ============================================
-       STEP 5 — DIGITAL COUPONS (TICKET CARDS)
+       STEP 4 — DIGITAL COUPONS (TICKET CARDS)
        ============================================ */
     .coupon-ticket {
       position: relative;
@@ -1769,7 +1673,6 @@
 
   <!-- Hidden audio elements -->
   <audio id="bg-music-el" loop playsinline preload="auto"></audio>
-  <audio id="voice-note-el" playsinline preload="metadata"></audio>
 
   <!-- =========================================================
        1. PIN LOCK SCREEN (Full-Screen Overlay)
@@ -1939,10 +1842,9 @@
           <button type="button" class="progress-dot" data-step-target="2" aria-label="Go to step 2"></button>
           <button type="button" class="progress-dot" data-step-target="3" aria-label="Go to step 3"></button>
           <button type="button" class="progress-dot" data-step-target="4" aria-label="Go to step 4"></button>
-          <button type="button" class="progress-dot" data-step-target="5" aria-label="Go to step 5"></button>
         </div>
         <span id="step-indicator-label" class="text-[11px] uppercase tracking-[0.22em] text-gold/80 font-medium">
-          Step 1 of 5
+          Step 1 of 4
         </span>
       </div>
 
@@ -2092,91 +1994,11 @@
         </section>
 
         <!-- -----------------------------------------
-             STEP 3: VOICE NOTE PLAYER
+             STEP 3: REALISTIC VIRTUAL BIRTHDAY CANDLE
              ----------------------------------------- -->
         <section id="step-3" class="step-view" aria-labelledby="step-3-title">
-          <div class="text-center mb-5">
-            <h2 id="step-3-title" class="font-serif text-[30px] sm:text-[34px] leading-tight font-semibold text-blush">
-              A Voice Note For You
-            </h2>
-            <p class="mt-1 text-[13px] text-blush/70 font-light">
-              Turn your volume up and press play when you're ready.
-            </p>
-          </div>
-
-          <div class="rounded-2xl bg-black/25 border border-white/10 px-5 py-6 text-center">
-            <!-- Emblem & Play Disc -->
-            <div class="flex flex-col items-center">
-              <div id="voice-disc" class="voice-disc">
-                <button
-                  id="voice-play-btn"
-                  type="button"
-                  class="btn-gold w-14 h-14 rounded-full flex items-center justify-center"
-                  aria-label="Play voice note"
-                >
-                  <svg id="voice-icon-play" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M8 5.14v14l11-7-11-7z" />
-                  </svg>
-                  <svg id="voice-icon-pause" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-                  </svg>
-                </button>
-              </div>
-
-              <p id="voice-status" class="mt-4 text-[12.5px] font-medium text-gold-light/90 tracking-wide">
-                Ready to play
-              </p>
-            </div>
-
-            <!-- Equalizer Visualizer -->
-            <div id="voice-eq" class="eq-container mt-4" aria-hidden="true"></div>
-
-            <!-- Progress / Scrubber -->
-            <div class="mt-3">
-              <input
-                id="voice-seek"
-                type="range"
-                min="0"
-                max="100"
-                step="0.1"
-                value="0"
-                class="voice-slider"
-                aria-label="Audio progress"
-              />
-              <div class="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-blush/60">
-                <span id="voice-current-time">0:00</span>
-                <span id="voice-duration">0:24</span>
-              </div>
-            </div>
-
-            <!-- Demo Mode Toggle -->
-            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3 text-left">
-              <div>
-                <p class="text-[12.5px] font-medium text-blush/90">Demo Preview Mode</p>
-                <p id="voice-demo-hint" class="text-[11px] text-blush/55 font-light">
-                  Plays a soft music-box melody preview.
-                </p>
-              </div>
-              <button
-                id="voice-demo-toggle"
-                type="button"
-                role="switch"
-                aria-checked="true"
-                aria-label="Toggle demo audio preview"
-                class="switch-track on"
-              >
-                <span class="switch-thumb"></span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- -----------------------------------------
-             STEP 4: REALISTIC VIRTUAL BIRTHDAY CANDLE
-             ----------------------------------------- -->
-        <section id="step-4" class="step-view" aria-labelledby="step-4-title">
           <div class="text-center mb-4">
-            <h2 id="step-4-title" class="font-serif text-[30px] sm:text-[34px] leading-tight font-semibold text-blush">
+            <h2 id="step-3-title" class="font-serif text-[30px] sm:text-[34px] leading-tight font-semibold text-blush">
               Make a Birthday Wish
             </h2>
             <p class="mt-1 text-[13px] text-blush/70 font-light">
@@ -2290,11 +2112,11 @@
         </section>
 
         <!-- -----------------------------------------
-             STEP 5: DIGITAL COUPONS
+             STEP 4: DIGITAL COUPONS
              ----------------------------------------- -->
-        <section id="step-5" class="step-view" aria-labelledby="step-5-title">
+        <section id="step-4" class="step-view" aria-labelledby="step-4-title">
           <div class="text-center mb-4">
-            <h2 id="step-5-title" class="font-serif text-[30px] sm:text-[34px] leading-tight font-semibold text-blush">
+            <h2 id="step-4-title" class="font-serif text-[30px] sm:text-[34px] leading-tight font-semibold text-blush">
               Your Birthday Coupons
             </h2>
             <p class="mt-1 text-[13px] text-blush/70 font-light">
@@ -2408,7 +2230,6 @@
     ];
     const PUZZLE_IMAGE_URL = PUZZLE_PHOTOS[0].url;
     const PUZZLE_AUTO_SOLVE_MOVES = 80;
-    const VOICE_NOTE_URL = 'VOICE_NOTE_URL.mp3'; // e.g. 'audio/voice-note.mp3' or full HTTPS MP3 link
     const BG_MUSIC_URL = 'BG_MUSIC_URL.mp3';     // e.g. 'audio/bg-music.mp3' or full HTTPS MP3 link
 
     /* Fallback artwork if images/photo1.jpg is missing */
@@ -2661,7 +2482,6 @@
     const bgMusicLabel = document.getElementById('bg-music-label');
     let bgMusicPlaying = false;
     let bgMusicUserMuted = false;
-    let bgMusicWasPausedByVoice = false;
     let bgSynthTimer = null;
     let bgSynthStep = 0;
 
@@ -2739,10 +2559,8 @@
     }
 
     function handleFirstGestureForMusic(e) {
-      if (bgMusicPlaying || bgMusicUserMuted || bgMusicWasPausedByVoice) return;
+      if (bgMusicPlaying || bgMusicUserMuted) return;
       if (e && e.target && e.target.closest && e.target.closest('#bg-music-btn')) return;
-      const voiceNode = document.getElementById('voice-note-el');
-      if (voiceNode && !voiceNode.paused) return;
       setBgMusicPlaying(true, true);
     }
 
@@ -2753,7 +2571,6 @@
     document.addEventListener('keydown', handleFirstGestureForMusic, { capture: true });
 
     bgMusicBtn.addEventListener('click', () => {
-      bgMusicWasPausedByVoice = false;
       const nextPlay = !bgMusicPlaying;
       bgMusicUserMuted = !nextPlay;
       setBgMusicPlaying(nextPlay);
@@ -2867,10 +2684,10 @@
     });
 
     /* =====================================================================
-       WIZARD NAVIGATION (Steps 1 to 5)
+       WIZARD NAVIGATION (Steps 1 to 4)
        ===================================================================== */
     let currentStep = 1;
-    const TOTAL_STEPS = 5;
+    const TOTAL_STEPS = 4;
     const stepIndicatorLabel = document.getElementById('step-indicator-label');
     const prevStepBtn = document.getElementById('prev-step-btn');
     const nextStepBtn = document.getElementById('next-step-btn');
@@ -2883,12 +2700,9 @@
       const leavingStep = currentStep;
       currentStep = step;
 
-      // Clean pause when leaving Step 2 or Step 3
+      // Clean pause when leaving Step 2
       if (leavingStep === 2 && step !== 2) {
         stopTypewriter();
-      }
-      if (leavingStep === 3 && step !== 3 && isVoicePlaying) {
-        pauseVoiceNote();
       }
 
       for (let i = 1; i <= TOTAL_STEPS; i++) {
@@ -3396,243 +3210,7 @@
     });
 
     /* =====================================================================
-       5. STEP 3 — VOICE NOTE PLAYER + EQUALIZER + DEMO MODE
-       ===================================================================== */
-    const voiceEl = document.getElementById('voice-note-el');
-    const voiceDisc = document.getElementById('voice-disc');
-    const voicePlayBtn = document.getElementById('voice-play-btn');
-    const voiceIconPlay = document.getElementById('voice-icon-play');
-    const voiceIconPause = document.getElementById('voice-icon-pause');
-    const voiceStatus = document.getElementById('voice-status');
-    const voiceEq = document.getElementById('voice-eq');
-    const voiceSeek = document.getElementById('voice-seek');
-    const voiceCurrentTimeEl = document.getElementById('voice-current-time');
-    const voiceDurationEl = document.getElementById('voice-duration');
-    const voiceDemoToggle = document.getElementById('voice-demo-toggle');
-    const voiceDemoHint = document.getElementById('voice-demo-hint');
-
-    const EQ_BAR_COUNT = 26;
-    const eqBars = [];
-    for (let i = 0; i < EQ_BAR_COUNT; i++) {
-      const bar = document.createElement('span');
-      bar.className = 'eq-bar';
-      voiceEq.appendChild(bar);
-      eqBars.push(bar);
-    }
-
-    const DEMO_DURATION_SEC = 24;
-    const hasCustomVoiceUrl = Boolean(VOICE_NOTE_URL && VOICE_NOTE_URL.trim());
-    let isDemoMode = !hasCustomVoiceUrl;
-    let isVoicePlaying = false;
-    let demoElapsed = 0;
-    let demoTickTimer = null;
-    let demoNoteTimer = null;
-    let demoNoteIndex = 0;
-    let eqAnimRaf = null;
-    let eqPhase = 0;
-
-    const DEMO_VOICE_MELODY = [
-      392.00, 440.00, 493.88, 587.33, 523.25, 493.88,
-      440.00, 392.00, 329.63, 392.00, 440.00, 523.25,
-      493.88, 440.00, 392.00, 349.23, 392.00, 493.88,
-      587.33, 659.25, 587.33, 493.88, 440.00, 392.00,
-    ];
-
-    if (hasCustomVoiceUrl) {
-      voiceEl.src = VOICE_NOTE_URL.trim();
-      const demoRow = voiceDemoToggle.closest('.border-t');
-      if (demoRow) demoRow.classList.add('hidden');
-    }
-
-    function formatTime(seconds) {
-      const s = Math.max(0, Math.floor(seconds || 0));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${m}:${String(r).padStart(2, '0')}`;
-    }
-
-    function updateVoiceDemoUI() {
-      voiceDemoToggle.classList.toggle('on', isDemoMode);
-      voiceDemoToggle.setAttribute('aria-checked', String(isDemoMode));
-      if (isDemoMode) {
-        voiceDurationEl.textContent = formatTime(DEMO_DURATION_SEC);
-      } else if (hasCustomVoiceUrl && !isNaN(voiceEl.duration) && voiceEl.duration > 0) {
-        voiceDurationEl.textContent = formatTime(voiceEl.duration);
-      } else {
-        voiceDurationEl.textContent = '--:--';
-      }
-    }
-    updateVoiceDemoUI();
-
-    function updateVoicePlayUI() {
-      voiceIconPlay.classList.toggle('hidden', isVoicePlaying);
-      voiceIconPause.classList.toggle('hidden', !isVoicePlaying);
-      voiceDisc.classList.toggle('playing', isVoicePlaying);
-      voiceEq.classList.toggle('playing', isVoicePlaying);
-      voicePlayBtn.setAttribute('aria-label', isVoicePlaying ? 'Pause voice note' : 'Play voice note');
-    }
-
-    function animateEqualizer() {
-      if (!isVoicePlaying) {
-        eqBars.forEach((bar) => {
-          bar.style.transform = 'scaleY(0.14)';
-        });
-        eqAnimRaf = null;
-        return;
-      }
-
-      eqPhase += 0.14;
-      const center = (EQ_BAR_COUNT - 1) / 2;
-      eqBars.forEach((bar, i) => {
-        const dist = 1 - Math.abs(i - center) / (center + 2);
-        const wave1 = Math.sin(eqPhase + i * 0.55);
-        const wave2 = Math.cos(eqPhase * 1.45 - i * 0.38);
-        const val = Math.max(0.15, Math.min(1, (0.28 + (wave1 * 0.34 + wave2 * 0.24 + 0.25)) * (0.45 + dist * 0.72)));
-        bar.style.transform = `scaleY(${val.toFixed(3)})`;
-      });
-
-      eqAnimRaf = requestAnimationFrame(animateEqualizer);
-    }
-
-    function duckBgMusicForVoice() {
-      if (bgMusicPlaying) {
-        bgMusicWasPausedByVoice = true;
-        setBgMusicPlaying(false, true);
-      }
-    }
-
-    function restoreBgMusicAfterVoice() {
-      if (bgMusicWasPausedByVoice) {
-        bgMusicWasPausedByVoice = false;
-        setBgMusicPlaying(true, true);
-      }
-    }
-
-    function startDemoPlayback() {
-      if (demoElapsed >= DEMO_DURATION_SEC) demoElapsed = 0;
-      isVoicePlaying = true;
-      updateVoicePlayUI();
-      voiceStatus.textContent = 'Demo preview • Soft melody playing';
-      duckBgMusicForVoice();
-
-      const ctx = getAudioCtx();
-      const triggerNote = () => {
-        if (!isVoicePlaying || !isDemoMode || !ctx) return;
-        const f = DEMO_VOICE_MELODY[demoNoteIndex % DEMO_VOICE_MELODY.length];
-        playChimeNote(f, ctx.currentTime + 0.01, 1.35, 0.055);
-        demoNoteIndex++;
-      };
-      triggerNote();
-      demoNoteTimer = setInterval(triggerNote, 980);
-
-      demoTickTimer = setInterval(() => {
-        demoElapsed += 0.2;
-        if (demoElapsed >= DEMO_DURATION_SEC) {
-          demoElapsed = DEMO_DURATION_SEC;
-          voiceCurrentTimeEl.textContent = formatTime(demoElapsed);
-          voiceSeek.value = 100;
-          pauseVoiceNote(true);
-          voiceStatus.textContent = 'Finished — tap to replay';
-          return;
-        }
-        voiceCurrentTimeEl.textContent = formatTime(demoElapsed);
-        voiceSeek.value = (demoElapsed / DEMO_DURATION_SEC) * 100;
-      }, 200);
-
-      if (!eqAnimRaf) eqAnimRaf = requestAnimationFrame(animateEqualizer);
-    }
-
-    function pauseVoiceNote(ended = false) {
-      isVoicePlaying = false;
-      voiceEl.pause();
-      if (demoTickTimer) { clearInterval(demoTickTimer); demoTickTimer = null; }
-      if (demoNoteTimer) { clearInterval(demoNoteTimer); demoNoteTimer = null; }
-      updateVoicePlayUI();
-      if (!ended) {
-        voiceStatus.textContent = isDemoMode ? 'Demo preview paused' : 'Paused';
-      }
-      restoreBgMusicAfterVoice();
-    }
-
-    function toggleVoicePlay() {
-      getAudioCtx();
-      if (isVoicePlaying) {
-        pauseVoiceNote(false);
-        return;
-      }
-
-      if (isDemoMode || !hasCustomVoiceUrl) {
-        startDemoPlayback();
-      } else {
-        duckBgMusicForVoice();
-        voiceEl.play().then(() => {
-          isVoicePlaying = true;
-          updateVoicePlayUI();
-          voiceStatus.textContent = 'Playing voice note…';
-          if (!eqAnimRaf) eqAnimRaf = requestAnimationFrame(animateEqualizer);
-        }).catch(() => {
-          isVoicePlaying = false;
-          updateVoicePlayUI();
-          voiceStatus.textContent = 'Could not load audio — try Demo Mode';
-          showToast('Enable Demo Mode to preview');
-        });
-      }
-    }
-
-    voicePlayBtn.addEventListener('click', toggleVoicePlay);
-
-    voiceDemoToggle.addEventListener('click', () => {
-      if (isVoicePlaying) pauseVoiceNote(false);
-      isDemoMode = !isDemoMode;
-      demoElapsed = 0;
-      voiceSeek.value = 0;
-      voiceCurrentTimeEl.textContent = '0:00';
-      if (!isDemoMode && !hasCustomVoiceUrl) {
-        voiceStatus.textContent = 'Add VOICE_NOTE_URL in index.html to play MP3';
-        voiceDurationEl.textContent = '0:00';
-      } else {
-        voiceStatus.textContent = isDemoMode ? 'Demo preview ready' : 'Ready to play';
-      }
-      updateVoiceDemoUI();
-    });
-
-    voiceSeek.addEventListener('input', () => {
-      const pct = parseFloat(voiceSeek.value) / 100;
-      if (isDemoMode || !hasCustomVoiceUrl) {
-        demoElapsed = pct * DEMO_DURATION_SEC;
-        voiceCurrentTimeEl.textContent = formatTime(demoElapsed);
-      } else if (voiceEl.duration) {
-        voiceEl.currentTime = pct * voiceEl.duration;
-        voiceCurrentTimeEl.textContent = formatTime(voiceEl.currentTime);
-      }
-    });
-
-    voiceEl.addEventListener('loadedmetadata', () => {
-      if (!isDemoMode) {
-        voiceDurationEl.textContent = formatTime(voiceEl.duration);
-      }
-    });
-
-    voiceEl.addEventListener('timeupdate', () => {
-      if (!isDemoMode && voiceEl.duration) {
-        voiceSeek.value = (voiceEl.currentTime / voiceEl.duration) * 100;
-        voiceCurrentTimeEl.textContent = formatTime(voiceEl.currentTime);
-      }
-    });
-
-    voiceEl.addEventListener('ended', () => {
-      pauseVoiceNote(true);
-      voiceStatus.textContent = 'Finished — tap to replay';
-    });
-
-    voiceEl.addEventListener('error', () => {
-      if (!isDemoMode && hasCustomVoiceUrl) {
-        voiceStatus.textContent = 'Audio unavailable — switch to Demo Mode';
-      }
-    });
-
-    /* =====================================================================
-       6. STEP 4 — REALISTIC VIRTUAL BIRTHDAY CANDLE
+       5. STEP 3 — REALISTIC VIRTUAL BIRTHDAY CANDLE
        ===================================================================== */
     const candleStage = document.getElementById('candle-stage');
     const flameBtn = document.getElementById('flame-btn');
@@ -3692,7 +3270,7 @@
     relightCandleBtn.addEventListener('click', relightCandle);
 
     /* =====================================================================
-       7. STEP 5 — DIGITAL COUPONS (localStorage persisted)
+       6. STEP 4 — DIGITAL COUPONS (localStorage persisted)
        ===================================================================== */
     const COUPONS_STORAGE_KEY = 'bday_surprise_coupons_v1';
     const COUPONS_DATA = [
