@@ -2383,8 +2383,8 @@
       { label: 'Photo 4', url: 'photo1.jpg' },
     ];
     const PUZZLE_IMAGE_URL = PUZZLE_PHOTOS[0].url;
-    const VOICE_NOTE_URL = ''; // e.g. 'audio/voice-note.mp3' or full HTTPS MP3 link
-    const BG_MUSIC_URL = '';   // e.g. 'audio/bg-music.mp3' or full HTTPS MP3 link
+    const VOICE_NOTE_URL = 'VOICE_NOTE_URL.mp3'; // e.g. 'audio/voice-note.mp3' or full HTTPS MP3 link
+    const BG_MUSIC_URL = 'BG_MUSIC_URL.mp3';     // e.g. 'audio/bg-music.mp3' or full HTTPS MP3 link
 
     /* Fallback artwork if images/photo1.jpg is missing */
     const FALLBACK_PUZZLE_DATA_URI = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
@@ -3328,7 +3328,8 @@
 
     if (hasCustomVoiceUrl) {
       voiceEl.src = VOICE_NOTE_URL.trim();
-      voiceDemoHint.textContent = 'Custom audio ready. Toggle on anytime to test demo preview.';
+      const demoRow = voiceDemoToggle.closest('.border-t');
+      if (demoRow) demoRow.classList.add('hidden');
     }
 
     function formatTime(seconds) {
@@ -3343,8 +3344,10 @@
       voiceDemoToggle.setAttribute('aria-checked', String(isDemoMode));
       if (isDemoMode) {
         voiceDurationEl.textContent = formatTime(DEMO_DURATION_SEC);
-      } else if (hasCustomVoiceUrl && !isNaN(voiceEl.duration)) {
+      } else if (hasCustomVoiceUrl && !isNaN(voiceEl.duration) && voiceEl.duration > 0) {
         voiceDurationEl.textContent = formatTime(voiceEl.duration);
+      } else {
+        voiceDurationEl.textContent = '--:--';
       }
     }
     updateVoiceDemoUI();
